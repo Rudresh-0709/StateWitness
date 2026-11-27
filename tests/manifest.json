@@ -1,0 +1,38 @@
+[
+  {
+    "id": "smoke-dashboard-loads",
+    "file": "tests/smoke-dashboard.spec.ts",
+    "tags": ["smoke", "dashboard"],
+    "identities": ["free_tier_user", "beta_user"]
+  },
+  {
+    "id": "checkout-pro-upgrade",
+    "file": "tests/checkout-pro.spec.ts",
+    "tags": ["checkout", "new_checkout", "paid-only"],
+    "identities": ["free_tier_user", "beta_user"]
+  },
+  {
+    "id": "checkout-starter-upgrade",
+    "file": "tests/checkout-starter.spec.ts",
+    "tags": ["checkout", "new_checkout"],
+    "identities": ["free_tier_user", "beta_user"]
+  },
+  {
+    "id": "export-pro-access",
+    "file": "tests/export-pro.spec.ts",
+    "tags": ["export", "pro_export", "paid-only"],
+    "identities": ["beta_user"]
+  },
+  {
+    "id": "export-free-tier-gate",
+    "file": "tests/export-gate.spec.ts",
+    "tags": ["export", "pro_export", "access-control"],
+    "identities": ["free_tier_user"]
+  },
+  {
+    "id": "export-basic-summary",
+    "file": "tests/export-basic.spec.ts",
+    "tags": ["export", "smoke"],
+    "identities": ["free_tier_user", "beta_user"]
+  }
+]

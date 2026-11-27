@@ -1,0 +1,6 @@
+{
+  "name": "FlagGuard QA",
+  "description": "AI-assisted QA agent for Flagsmith feature flags that tests ON/OFF flag states, explains regressions in plain English, and enforces human confirmation before modifying any flag.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
