@@ -50,6 +50,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config();
 
 const EnvSchema = z.object({
+  HOST: z.string().trim().min(1).default('127.0.0.1'),
   SERVER_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   POLL_INTERVAL_SECONDS: z.coerce.number().int().min(5).max(3600).default(30),
   TARGET_APP_URL: z.string().url().default('http://localhost:5174'),
@@ -703,8 +704,8 @@ app.use((_req: Request, res: Response) => {
   });
 });
 
-const server = app.listen(env.SERVER_PORT, '0.0.0.0', () => {
-  console.log(`[server] StateWitness API server listening on http://localhost:${env.SERVER_PORT}`);
+const server = app.listen(env.SERVER_PORT, env.HOST, () => {
+  console.log(`[server] StateWitness API server listening on http://${env.HOST}:${env.SERVER_PORT}`);
 });
 
 function shutdown() {

@@ -181,7 +181,7 @@ All statistics in `server/src/analysis.ts` are computed **deterministically in c
   - *Note: This is a transparent run-count heuristic, not a formal statistical significance test.*
 - **Strict Real vs. Simulated Cohort Separation:** Seeded changes (`chg_sim_*`) and seeded receipts (`simulated: true, trigger: "seed"`) are analyzed in a separate cohort from real runs and are never mixed silently into real pass rates.
 - **Safety Invariants:**
-  - `POST /api/changes/:id/revert` rejects any request missing `confirmed: true` or `expectedCurrentValue` with HTTP `400`.
+  - The dashboard enforces explicit human approval (via the Approval Modal's confirmation checkbox and click), and the API (`POST /api/changes/:id/revert`) requires the `confirmed: true` confirmation field and `expectedCurrentValue` (rejecting requests missing them with HTTP `400`).
   - Immediately before writing, the server re-reads the live Flagsmith value; if it differs from `expectedCurrentValue`, the write is refused with HTTP `409 Conflict` (`STALE_CHANGE`).
   - Simulated changes are permanently blocked from mutating live Flagsmith (HTTP `400`).
   - Every confirmed write is followed by mandatory Flagsmith readback and automatic Playwright verification re-runs.

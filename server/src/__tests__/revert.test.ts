@@ -283,5 +283,75 @@ describe('Phase 5 Revert Proposal & Approval Safety Gate', () => {
     expect(result.reverted).toBe(true);
     expect(result.verificationReceipts).toHaveLength(0);
     expect(result.verificationPassed).toBe(false);
+    expect(result.verificationReason).toMatch(/not verified/i);
+  });
+
+  it('marks verificationPassed as false with a not-verified reason when no dependent tests are selected', async () => {
+    const fetchMock: FetchLike = async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      if (url.includes('/projects/42/features/')) {
+        return jsonResponse({ results: [{ id: 103, name: 'promo_banner' }] });
+      }
+      if (url.includes('/environments/test-env-key/featurestates/')) {
+        return jsonResponse({
+          results: [
+            {
+              id: 503,
+              feature: 103,
+              enabled: true,
+              feature_state_value: null,
+              feature_segment: null,
+              identity: null,
+            },
+          ],
+        });
+      }
+      if (url.endsWith('/environments/test-env-key/')) {
+        return jsonResponse({
+          name: 'Staging',
+          api_key: 'test-env-key',
+          use_v2_feature_versioning: true,
+          minimum_change_request_approvals: null,
+        });
+      }
+      if (
+        url.includes('/api/__future__/environments/test-env-key/features/103/') &&
+        method === 'PATCH'
+      ) {
+        return jsonResponse({ ok: true });
+      }
+      return jsonResponse({}, 404);
+    };
+
+    const client = new FlagsmithClient(TEST_CONFIG, fetchMock);
+    const { runner, runTest } = makeMockRunner();
+
+    const promoChange: FlagChange = {
+      id: 'chg_live_promo_001',
+      detectedAt: '2026-11-22T18:05:00.000Z',
+      flagName: 'promo_banner',
+      kind: 'toggle',
+      before: { enabled: false, value: null },
+      after: { enabled: true, value: null },
+      source: 'poll',
+    };
+
+    const result = await applyApprovedRevert({
+      change: promoChange,
+      rawBody: {
+        confirmed: true,
+        expectedCurrentValue: { enabled: true, value: null },
+      },
+      flagsmithClient: client,
+      runner,
+      existingSelection: null,
+    });
+
+    expect(result.reverted).toBe(true);
+    expect(result.verificationReceipts).toHaveLength(0);
+    expect(result.verificationPassed).toBe(false);
+    expect(result.verificationReason).toMatch(/not verified/i);
+    expect(runTest).not.toHaveBeenCalled();
   });
 });

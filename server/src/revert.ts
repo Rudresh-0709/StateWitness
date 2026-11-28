@@ -69,6 +69,7 @@ export interface ApplyRevertResponse {
   readBackValue: FlagValue;
   verificationReceipts: Receipt[];
   verificationPassed: boolean;
+  verificationReason?: string;
 }
 
 export class RevertValidationError extends Error {
@@ -294,11 +295,25 @@ export async function applyApprovedRevert(params: {
     }
   }
 
-  const verificationPassed =
-    verificationStartFailures === 0 &&
-    (verificationReceipts.length > 0
-      ? verificationReceipts.every((r) => r.passed)
-      : true);
+  let verificationPassed = false;
+  let verificationReason: string | undefined;
+
+  if (verificationReceipts.length === 0) {
+    verificationPassed = false;
+    verificationReason =
+      selection.selected.length === 0
+        ? 'Not verified: no dependent Playwright tests were selected for this flag.'
+        : 'Not verified: no verification receipts were produced (all verification runs failed to start).';
+  } else if (verificationStartFailures > 0) {
+    verificationPassed = false;
+    verificationReason = `Not verified: ${verificationStartFailures} verification run(s) failed to start.`;
+  } else if (!verificationReceipts.every((r) => r.passed)) {
+    verificationPassed = false;
+    verificationReason =
+      'Verification failed: one or more post-revert Playwright runs did not pass.';
+  } else {
+    verificationPassed = true;
+  }
 
   return {
     reverted: true,
@@ -311,5 +326,6 @@ export async function applyApprovedRevert(params: {
     readBackValue: applied.readBackValue,
     verificationReceipts,
     verificationPassed,
+    ...(verificationReason ? { verificationReason } : {}),
   };
 }

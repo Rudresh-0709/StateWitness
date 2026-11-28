@@ -71,6 +71,7 @@ export interface ApplyRevertResult {
   readBackValue: FlagValue;
   verificationReceipts: Receipt[];
   verificationPassed: boolean;
+  verificationReason?: string;
 }
 
 export class ApiError extends Error {

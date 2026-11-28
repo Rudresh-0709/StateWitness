@@ -295,10 +295,24 @@ export function ApprovalModal({
               {result && (
                 <div
                   data-testid="revert-success-banner"
-                  className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-2.5 text-xs text-emerald-100"
+                  className={`rounded-md border p-4 space-y-2.5 text-xs ${
+                    result.verificationPassed
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100'
+                      : 'border-amber-500/40 bg-amber-500/10 text-amber-100'
+                  }`}
                 >
-                  <div className="font-semibold text-emerald-300">
-                    Revert Applied, Verified via Readback &amp; Re-tested
+                  <div
+                    className={`font-semibold ${
+                      result.verificationPassed
+                        ? 'text-emerald-300'
+                        : 'text-amber-300'
+                    }`}
+                  >
+                    {result.verificationPassed
+                      ? 'Revert Applied, Verified via Readback & Re-tested'
+                      : result.verificationReceipts.length === 0
+                        ? 'Revert Applied & Read Back (Not Verified)'
+                        : 'Revert Applied & Read Back (Verification Failures)'}
                   </div>
                   <div className="font-mono text-[11px] space-y-1">
                     <div>
@@ -308,8 +322,18 @@ export function ApprovalModal({
                       Verification Playwright runs:{' '}
                       {result.verificationReceipts.filter((r) => r.passed).length}/
                       {result.verificationReceipts.length} passed (
-                      {result.verificationPassed ? 'ALL PASS' : 'CHECK FAILURES'})
+                      {result.verificationPassed
+                        ? 'ALL PASS'
+                        : result.verificationReceipts.length === 0
+                          ? 'NOT VERIFIED'
+                          : 'CHECK FAILURES'}
+                      )
                     </div>
+                    {result.verificationReason && (
+                      <div data-testid="revert-verification-reason">
+                        {result.verificationReason}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
